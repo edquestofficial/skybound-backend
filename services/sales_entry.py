@@ -173,9 +173,16 @@ def _calculate_incentive_amounts(sales_amount, target_amount, annual_salary):
         rounding=ROUND_HALF_UP,
     )
     achievement_percentage = sales_amount * Decimal(100) / target_amount
-    incentive_amount = (monthly_salary * sales_amount / target_amount).quantize(
-        _CENT,
-        rounding=ROUND_HALF_UP,
+    if sales_amount >= target_amount * Decimal(2):
+        incentive_rate = Decimal(1)
+    elif sales_amount >= target_amount * Decimal("1.5"):
+        incentive_rate = Decimal("0.75")
+    elif sales_amount >= target_amount:
+        incentive_rate = Decimal("0.5")
+    else:
+        incentive_rate = Decimal(0)
+    incentive_amount = (monthly_salary * incentive_rate).quantize(
+        _CENT, rounding=ROUND_HALF_UP
     )
     return {
         "achievement_percentage": float(
