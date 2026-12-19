@@ -12,6 +12,7 @@ from routes.project import project_router
 from routes.state import state_router
 from routes.visit import visit_router
 from routes.sales_entry import sales_entry_router
+from routes.todo import todo_router
 
 app = FastAPI(title="Skybound App", swagger_ui_parameters={"persistAuthorization": True} )
 
@@ -71,6 +72,7 @@ app.include_router(company_router, prefix="/company")
 app.include_router(state_router, prefix="/state")
 app.include_router(visit_router, prefix="/visit")
 app.include_router(sales_entry_router, prefix="/sales-entry")
+app.include_router(todo_router, prefix="/todo")
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, log_level="info", reload=True)
