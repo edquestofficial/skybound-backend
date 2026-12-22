@@ -28,7 +28,7 @@ def get_todos(
     entry_date: Date | None = Query(default=None, alias="date"),
     userinfo=Depends(role_required(_TODO_ROLES)),
 ):
-    result = fetch_todos(userinfo, todo_id, entry_date)
+    result = fetch_todos(userinfo, todo_date=entry_date, todo_id=todo_id)
     return Response(
         status=True,
         code=200,
