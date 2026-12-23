@@ -179,9 +179,23 @@ def send_notification_admin_shead_assigned_user(id,title,message):
 
 def count_lead(userinfo):
     if userinfo['role'] == Role.Admin.value or userinfo['role'] == Role.SalesHead.value:
-        return execute_company_query(db_query['LEAD']['COUNT'])
+        status_counts = execute_company_query(db_query['LEAD']['COUNT'])
+        lead_counts_by_vendor = execute_company_query(
+            db_query['LEAD']['COUNT_BY_VENDOR']
+        )
     else :
-         return execute_company_query(db_query['LEAD']['COUNT_BY_USER'],userinfo['id'])
+        status_counts = execute_company_query(
+            db_query['LEAD']['COUNT_BY_USER'],
+            userinfo['id'],
+        )
+        lead_counts_by_vendor = execute_company_query(
+            db_query['LEAD']['COUNT_BY_VENDOR_BY_USER'],
+            userinfo['id'],
+        )
+    return {
+        "status_counts": status_counts,
+        "lead_counts_by_vendor": lead_counts_by_vendor,
+    }
 
 def fetch_sales_calls(userinfo, start_date=None, end_date=None):
     sales_user_id = userinfo['id'] if userinfo['role'] == Role.Sales.value else None

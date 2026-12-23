@@ -51,7 +51,7 @@ def create(lead: Lead,userinfo = Depends(role_required([Role.Admin,Role.SalesHea
 
 @lead_router.get("/vendors")
 def get_vendors(
-    userinfo=Depends(role_required([Role.Admin, Role.SalesHead])),
+    userinfo=Depends(role_required([Role.Admin, Role.SalesHead, Role.Sales])),
 ):
     return Response(
         status=True,
