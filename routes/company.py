@@ -105,6 +105,17 @@ def setup_db():
                 ).fetchone()
                 if lead_table_exists:
                     quoted_lead_table = lead_table_name.replace('"', '""')
+                    lead_columns = {
+                        column["name"]
+                        for column in conn.execute(
+                            f'PRAGMA table_info("{quoted_lead_table}")'
+                        )
+                    }
+                    if "vendor" not in lead_columns:
+                        conn.execute(
+                            f'ALTER TABLE "{quoted_lead_table}" ADD COLUMN "vendor" TEXT'
+                        )
+
                     for old_vendor, new_vendor in (
                         ("Consultants", "Consultant"),
                         ("References", "Reference"),
