@@ -98,6 +98,23 @@ def setup_db():
                 )
                 conn.execute(create_query)
 
+                lead_table_name = f"{alias}_lead"
+                lead_table_exists = conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                    (lead_table_name,),
+                ).fetchone()
+                if lead_table_exists:
+                    quoted_lead_table = lead_table_name.replace('"', '""')
+                    for old_vendor, new_vendor in (
+                        ("Consultants", "Consultant"),
+                        ("References", "Reference"),
+                        ("string", "Upcoming Project"),
+                    ):
+                        conn.execute(
+                            f'UPDATE "{quoted_lead_table}" SET vendor = ? WHERE vendor = ?',
+                            (new_vendor, old_vendor),
+                        )
+
             conn.commit()
         finally:
             conn.close()
