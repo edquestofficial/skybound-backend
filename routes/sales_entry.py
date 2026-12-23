@@ -30,6 +30,10 @@ def get_sales_entries(
     week: int | None = Query(default=None, ge=1, le=53),
     month: int | None = Query(default=None, ge=1, le=12),
     year: int | None = Query(default=None, ge=1, le=9999),
+    group_by_month: bool = Query(
+        default=False,
+        description="Return monthly sales totals and targets per salesperson",
+    ),
     userinfo=Depends(role_required([Role.Sales, Role.SalesHead, Role.Admin])),
 ):
     parsed_date = None
@@ -46,7 +50,14 @@ def get_sales_entries(
                 detail="Date must be a valid date in DD-MM-YYYY or YYYY-MM-DD format",
             )
 
-    result = fetch_sales_entries(userinfo, parsed_date, week, month, year)
+    result = fetch_sales_entries(
+        userinfo,
+        parsed_date,
+        week,
+        month,
+        year,
+        group_by_month,
+    )
     return Response(
         status=True,
         code=200,

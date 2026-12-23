@@ -264,7 +264,7 @@ EXACT_COLUMNS = {
     "id": "a.id",
     "status": "a.status",
     "assigned_to": "a.assigned_to",
-    "vendor": "a.vendor",
+    "vendor": "a.vendor COLLATE NOCASE",
 }
 
 def build_filters(filters):

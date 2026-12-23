@@ -132,9 +132,19 @@ def fetch_project(proj,userinfo):
 
 def count_project(userinfo):
     if userinfo['role'] == Role.Admin.value or userinfo['role'] == Role.EngineerHead.value:
-        return execute_company_query(db_query['PROJECT']['COUNT'])
+        project_counts = execute_company_query(db_query['PROJECT']['COUNT'])
     else :
-         return execute_company_query(db_query['PROJECT']['COUNT_BY_USER'],userinfo['id'])
+        project_counts = execute_company_query(
+            db_query['PROJECT']['COUNT_BY_USER'],
+            userinfo['id'],
+        )
+    lead_counts_by_vendor = execute_company_query(
+        db_query['LEAD']['COUNT_BY_VENDOR']
+    )
+    return {
+        "project_counts": project_counts,
+        "lead_counts_by_vendor": lead_counts_by_vendor,
+    }
     
 def addTimeLine(projId, comment, userinfo, docUrls):
     result = execute_company_query(db_query['PROJECT_TIMELINE']['INSERT'],projId,comment,docUrls,userinfo['id'])

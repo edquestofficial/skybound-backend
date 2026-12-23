@@ -1,6 +1,15 @@
 from enum import Enum
 from typing import Optional
 from pydantic import BaseModel,ConfigDict, EmailStr,Field
+
+class Vendor(str, Enum):
+    CONSULTANT = "Consultant"
+    UPCOMING_PROJECT = "Upcoming Project"
+    PROSPECTS = "Prospects"
+    EXISTING_CLIENT = "Existing Client"
+    REFERENCES = "References"
+    INDIAMART = "Indiamart"
+
 class Lead(BaseModel):
     name: str
     company_name: str
@@ -15,9 +24,9 @@ class Lead(BaseModel):
     enquiry_type:str|None = None
     email: str = None
     requirement: str |None = None
-    vendor: str | None = None
+    vendor: Vendor | None = None
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", use_enum_values=True)
 
 class LeadStatus(str, Enum):
     open = "open"
@@ -43,7 +52,7 @@ class EditLead(BaseModel):
     stage: Optional[LeadStage] = None
     next_followup:str | None =None
     enquiry_type:Optional[str] = None
-    vendor: Optional[str] = None
+    vendor: Optional[Vendor] = None
     status: Optional[str] = None
     assigned_to: Optional[int] = None
 
@@ -54,10 +63,10 @@ class SearchLead(BaseModel):
     city: str |None = None
     state: str |None = None
     enquiry_type:str |None = None
-    vendor: str | None = None
+    vendor: Vendor | None = None
     status: Optional[str] = None
     assigned_to: Optional[int] = None
     last_id:int |None = None
     limit: int = 10
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", use_enum_values=True)
