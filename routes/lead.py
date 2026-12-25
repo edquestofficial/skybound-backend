@@ -3,7 +3,7 @@ import os
 import shutil
 from typing import List, Optional, Any
 from fastapi import APIRouter, File, Form, HTTPException,Depends, UploadFile, Body, Query
-from schemas.lead import Lead, EditLead, SearchLead
+from schemas.lead import Lead, EditLead, SearchLead, Vendor
 import pandas as pd
 import numpy as np
 from models.response import Response
@@ -47,6 +47,18 @@ def create(lead: Lead,userinfo = Depends(role_required([Role.Admin,Role.SalesHea
                 message="Invalid data",
                 data=[]
             )
+
+
+@lead_router.get("/vendors")
+def get_vendors(
+    userinfo=Depends(role_required([Role.Admin, Role.SalesHead, Role.Sales])),
+):
+    return Response(
+        status=True,
+        code=200,
+        message="Vendors fetched successfully",
+        data=[vendor.value for vendor in Vendor],
+    )
 
 
 @lead_router.post("/")
@@ -326,7 +338,7 @@ def indiamart_callback(payload: Any = Body(...)):
             "email": response_data.get("SENDER_EMAIL"),
             "enquiry_type": "Product Inquiry",
             "requirement": response_data.get("QUERY_MESSAGE", ""),
-            "vendor": "indiamart",
+            "vendor": Vendor.INDIAMART.value,
         }
         indiamart_id = response_data.get("UNIQUE_QUERY_ID", "")  
        

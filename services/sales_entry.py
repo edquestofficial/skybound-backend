@@ -93,6 +93,7 @@ def fetch_sales_entries(
     week=None,
     month=None,
     year=None,
+    group_by_month=False,
 ):
     create_table(db_query["SALES_ENTRY"]["CREATE"])
     sales_user_id = (
@@ -100,9 +101,19 @@ def fetch_sales_entries(
         if userinfo["role"] == Role.Sales.value
         else None
     )
+    if group_by_month and any(
+        value is not None for value in (entry_date, week, month)
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Grouping by month cannot be combined with date, week, or month filters",
+        )
+    if group_by_month:
+        create_table(db_query["INCENTIVE"]["CREATE_MONTHLY_TARGET"])
     start_date, end_date = _period_date_range(entry_date, week, month, year)
+    query_key = "SELECT_TOTAL_BY_MONTH" if group_by_month else "SELECT_ALL"
     return execute_company_query(
-        db_query["SALES_ENTRY"]["SELECT_ALL"],
+        db_query["SALES_ENTRY"][query_key],
         sales_user_id,
         sales_user_id,
         start_date,
