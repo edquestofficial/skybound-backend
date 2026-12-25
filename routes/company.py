@@ -72,7 +72,7 @@ def register(company: Company):
 def setup_db():
     try :
         # os.remove("skybound.db")
-        # query = db_query['COMPANY']['CREATE']+ db_query['STATE']['CREATE']+db_query['STATE']['INSERT']+db_query['COMPANY_TIMELINE']['CREATE']
+        # query = db_query['COMPANY']['CREATE']+ db_query['STATE']['CREATE']+db_query['STATE']['INSERT']+db_query['COMPANY_TIMELINE']['CREATE']+db_query['VISIT']['CREATE']
         # init_db(query)
         # truncate_table('<>_notification')
         # 
@@ -93,23 +93,39 @@ def setup_db():
 
                 table_name = f"{alias}_visit"
                 quoted_table_name = table_name.replace('"', '""')
-                create_query = db_query["VISIT"]["CREATE"].replace(
-                    "<>_visit", f'"{quoted_table_name}"'
+                create_query = db_query["TODO"]["CREATE"].replace(
+                    "<>_todo", f'"{quoted_table_name}"'
                 )
                 conn.execute(create_query)
 
-                columns = {
-                    column["name"]
-                    for column in conn.execute(
-                        f'PRAGMA table_info("{quoted_table_name}")'
-                    )
-                }
-                for column in ("state", "city", "address"):
-                    if column not in columns:
-                        conn.execute(
-                            f'ALTER TABLE "{quoted_table_name}" '
-                            f'ADD COLUMN "{column}" TEXT NOT NULL DEFAULT \'\''
+                lead_table_name = f"{alias}_lead"
+                lead_table_exists = conn.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                    (lead_table_name,),
+                ).fetchone()
+                if lead_table_exists:
+                    quoted_lead_table = lead_table_name.replace('"', '""')
+                    lead_columns = {
+                        column["name"]
+                        for column in conn.execute(
+                            f'PRAGMA table_info("{quoted_lead_table}")'
                         )
+                    }
+                    if "vendor" not in lead_columns:
+                        conn.execute(
+                            f'ALTER TABLE "{quoted_lead_table}" ADD COLUMN "vendor" TEXT'
+                        )
+
+                    for old_vendor, new_vendor in (
+                        ("Consultants", "Consultant"),
+                        ("References", "Reference"),
+                        ("string", "Upcoming Project"),
+                    ):
+                        conn.execute(
+                            f'UPDATE "{quoted_lead_table}" SET vendor = ? WHERE vendor = ?',
+                            (new_vendor, old_vendor),
+                        )
+
             conn.commit()
         finally:
             conn.close()

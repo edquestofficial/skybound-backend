@@ -26,7 +26,7 @@ def dashboardCount( userinfo = Depends(role_required([Role.Admin, Role.Engineer 
     return Response(
             status=True,
             code=200,
-            message="Fetch count successfully",
+            message="Project counts fetched successfully",
             data=result
         )
 
