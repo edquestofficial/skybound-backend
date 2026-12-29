@@ -365,15 +365,26 @@ def getLeadByUniqueID(uniqueId):
         return None
 
 def bulk_create_lead(data_rows,userinfo):
-    try :
-        for lead in data_rows:
-            
-            if lead:
-                    execute_company_query(db_query['LEAD']['INSERT_BULK_LEAD'],lead['name'], lead['company name'],lead['city'],lead['state'],lead['contact 1'],lead['inquiry type'],lead['e mail'],lead['requirements'], lead['cold/hot/warm'],to_sqlite_datetime(lead['next follow up']),1,lead['open/closed'],None, to_sqlite_datetime(lead['date']))
-        return True
-    except Exception as e:
-        print("Error in bulk lead creation:", e)
-        return False  
+    for lead in data_rows:
+        if lead:
+            execute_company_query(
+                db_query['LEAD']['INSERT_BULK_LEAD'],
+                lead['name'],
+                lead['company name'],
+                lead['city'],
+                lead['state'],
+                lead['contact 1'],
+                lead['inquiry type'],
+                lead['e mail'],
+                lead['requirements'],
+                lead['cold/hot/warm'],
+                to_sqlite_datetime(lead['next follow up']),
+                1,
+                lead['open/closed'],
+                None,
+                to_sqlite_datetime(lead['date']),
+            )
+    return True
 
 # def addColumn():
 #     try:
