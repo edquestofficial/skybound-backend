@@ -255,7 +255,9 @@ async def bulk_upload(file: UploadFile = File(...)):
         df = pd.read_excel(buffer)
 
         # --- 1. Header Validation ---
-        header_map = {col: str(col).strip().lower() for col in df.columns}
+        header_map = {
+            col: str(col).strip().lower() for col in df.columns
+        }
         
         # Get a set of the standardized headers from the file
         standardized_file_headers = set(header_map.values())
@@ -293,7 +295,13 @@ async def bulk_upload(file: UploadFile = File(...)):
         df = df.replace({pd.NaT: None, np.nan: None})        
         # Convert the DataFrame to a list of dictionaries
         data_rows = df.to_dict(orient="records")
-        bulk_create_lead(data_rows, userinfo)
+        if not bulk_create_lead(data_rows, userinfo):
+            return Response(
+                status=False,
+                code=500,
+                message="Failed to create leads from the uploaded file.",
+                error="Bulk lead creation failed.",
+            )
         return Response(
             status=True,
             code=200,
